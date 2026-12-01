@@ -1,25 +1,59 @@
-# Try to find Userenv library and include path.
-# Once done this will define
-#
-# USERENV_FOUND
-# USERENV_INCLUDE_DIR
-# USERENV_LIBRARIES
+#[=======================================================================[.rst:
+FindUserenv
+-----------
 
-find_path(USERENV_INCLUDE_DIR userenv.h)
-if(MSVC)
-  find_library(USERENV_LIBRARY userenv.lib)
+Find the Windows user environment library.
+
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``Userenv::Userenv``
+  The Windows user environment library, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``Userenv_FOUND``
+  Whether the Windows user environment library is available.
+
+The module requires an enabled C or C++ language.
+Version and component discovery are not supported.
+#]=======================================================================]
+
+include(CMakePushCheckState)
+include(FindPackageHandleStandardArgs)
+
+cmake_push_check_state(RESET)
+
+set(CMAKE_REQUIRED_LIBRARIES userenv)
+set(CMAKE_REQUIRED_QUIET "${Userenv_FIND_QUIETLY}")
+
+if(CMAKE_CXX_COMPILER_LOADED)
+    include(CheckCXXSymbolExists)
+    check_cxx_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
+elseif(CMAKE_C_COMPILER_LOADED)
+    include(CheckSymbolExists)
+    check_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
 else()
-  find_library(USERENV_LIBRARY userenv)
+    set(Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK FALSE)
 endif()
 
-# Handle the REQUIRED argument and set USERENV_FOUND
-include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Userenv DEFAULT_MSG USERENV_LIBRARY USERENV_INCLUDE_DIR)
+cmake_pop_check_state()
 
-mark_as_advanced(USERENV_INCLUDE_DIR)
-mark_as_advanced(USERENV_LIBRARY)
+set(Userenv_VERSION "")
 
-if(USERENV_FOUND)
-  add_definitions(-DUSERENV_SUPPORT)
-  set(USERENV_LIBRARIES ${USERENV_LIBRARY})
+find_package_handle_standard_args(Userenv
+    REQUIRED_VARS Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK
+    VERSION_VAR Userenv_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(Userenv_FOUND AND NOT TARGET Userenv::Userenv)
+    add_library(Userenv::Userenv INTERFACE IMPORTED)
+
+    target_link_libraries(Userenv::Userenv
+        INTERFACE
+            userenv
+    )
 endif()
