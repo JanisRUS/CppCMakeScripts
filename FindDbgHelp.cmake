@@ -1,25 +1,59 @@
-# Try to find DbgHelp library and include path.
-# Once done this will define
-#
-# DBGHELP_FOUND
-# DBGHELP_INCLUDE_DIR
-# DBGHELP_LIBRARIES
+#[=======================================================================[.rst:
+FindDbgHelp
+-----------
 
-find_path(DBGHELP_INCLUDE_DIR dbghelp.h)
-if(MSVC)
-  find_library(DBGHELP_LIBRARY dbghelp.lib)
+Find the Windows Debug Help library.
+
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``DbgHelp::DbgHelp``
+  The Windows Debug Help library, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``DbgHelp_FOUND``
+  Whether the Windows Debug Help library is available.
+
+The module requires an enabled C or C++ language.
+Version and component discovery are not supported.
+#]=======================================================================]
+
+include(CMakePushCheckState)
+include(FindPackageHandleStandardArgs)
+
+cmake_push_check_state(RESET)
+
+set(CMAKE_REQUIRED_LIBRARIES dbghelp)
+set(CMAKE_REQUIRED_QUIET "${DbgHelp_FIND_QUIETLY}")
+
+if(CMAKE_CXX_COMPILER_LOADED)
+    include(CheckCXXSymbolExists)
+    check_cxx_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_HAVE_SYM_CLEANUP)
+elseif(CMAKE_C_COMPILER_LOADED)
+    include(CheckSymbolExists)
+    check_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_HAVE_SYM_CLEANUP)
 else()
-  find_library(DBGHELP_LIBRARY dbghelp)
+    set(DbgHelp_HAVE_SYM_CLEANUP FALSE)
 endif()
 
-# Handle the REQUIRED argument and set DBGHELP_FOUND
-include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(DbgHelp DEFAULT_MSG DBGHELP_LIBRARY DBGHELP_INCLUDE_DIR)
+cmake_pop_check_state()
 
-mark_as_advanced(DBGHELP_INCLUDE_DIR)
-mark_as_advanced(DBGHELP_LIBRARY)
+set(DbgHelp_VERSION "")
 
-if(DBGHELP_FOUND)
-  add_definitions(-DDBGHELP_SUPPORT)
-  set(DBGHELP_LIBRARIES ${DBGHELP_LIBRARY})
+find_package_handle_standard_args(DbgHelp
+    REQUIRED_VARS DbgHelp_HAVE_SYM_CLEANUP
+    VERSION_VAR DbgHelp_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(DbgHelp_FOUND AND NOT TARGET DbgHelp::DbgHelp)
+    add_library(DbgHelp::DbgHelp INTERFACE IMPORTED)
+
+    target_link_libraries(DbgHelp::DbgHelp
+        INTERFACE
+            dbghelp
+    )
 endif()
