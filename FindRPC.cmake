@@ -1,25 +1,59 @@
-# Try to find RPC library and include path.
-# Once done this will define
-#
-# RPC_FOUND
-# RPC_INCLUDE_DIR
-# RPC_LIBRARIES
+#[=======================================================================[.rst:
+FindRPC
+-------
 
-find_path(RPC_INCLUDE_DIR rpc.h)
-if(MSVC)
-  find_library(RPC_LIBRARY rpcrt4.lib)
+Find the Windows RPC runtime library.
+
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``RPC::RPC``
+  The Windows RPC runtime library, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``RPC_FOUND``
+  Whether the Windows RPC runtime library is available.
+
+The module requires an enabled C or C++ language.
+Version and component discovery are not supported.
+#]=======================================================================]
+
+include(CMakePushCheckState)
+include(FindPackageHandleStandardArgs)
+
+cmake_push_check_state(RESET)
+
+set(CMAKE_REQUIRED_LIBRARIES rpcrt4)
+set(CMAKE_REQUIRED_QUIET "${RPC_FIND_QUIETLY}")
+
+if(CMAKE_CXX_COMPILER_LOADED)
+    include(CheckCXXSymbolExists)
+    check_cxx_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_HAVE_UUID_CREATE)
+elseif(CMAKE_C_COMPILER_LOADED)
+    include(CheckSymbolExists)
+    check_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_HAVE_UUID_CREATE)
 else()
-  find_library(RPC_LIBRARY rpcrt4)
+    set(RPC_HAVE_UUID_CREATE FALSE)
 endif()
 
-# Handle the REQUIRED argument and set RPC_FOUND
-include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(RPC DEFAULT_MSG RPC_LIBRARY RPC_INCLUDE_DIR)
+cmake_pop_check_state()
 
-mark_as_advanced(RPC_INCLUDE_DIR)
-mark_as_advanced(RPC_LIBRARY)
+set(RPC_VERSION "")
 
-if(RPC_FOUND)
-  add_definitions(-DRPC_SUPPORT)
-  set(RPC_LIBRARIES ${RPC_LIBRARY})
+find_package_handle_standard_args(RPC
+    REQUIRED_VARS RPC_HAVE_UUID_CREATE
+    VERSION_VAR RPC_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(RPC_FOUND AND NOT TARGET RPC::RPC)
+    add_library(RPC::RPC INTERFACE IMPORTED)
+
+    target_link_libraries(RPC::RPC
+        INTERFACE
+            rpcrt4
+    )
 endif()
