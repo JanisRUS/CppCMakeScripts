@@ -1,35 +1,59 @@
-# Try to find WinSock library and include path.
-# Once done this will define
-#
-# WINSOCK_FOUND
-# WINSOCK_INCLUDE_DIR
-# WINSOCK_LIBRARIES
+#[=======================================================================[.rst:
+FindWinSock
+-----------
 
-find_path(WINSOCK_INCLUDE_DIR WinSock2.h)
-if(MSVC)
-  find_library(WINSOCK_LIBRARY mswsock.lib)
-  find_library(WINSOCK2_LIBRARY ws2_32.lib)
-  find_library(WINSOCK2_LIBRARY bcrypt.lib)
-else()
-  find_library(WINSOCK_LIBRARY mswsock)
-  find_library(WINSOCK2_LIBRARY ws2_32)
-  find_library(WINSOCK2_LIBRARY bcrypt)
-endif()
+Find the Windows Sockets 2 library.
 
-# Handle the REQUIRED argument and set WINSOCK_FOUND
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``WinSock::WinSock``
+  The Windows Sockets 2 library, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``WinSock_FOUND``
+  Whether the Windows Sockets 2 library is available.
+
+The module requires an enabled C or C++ language.
+Version and component discovery are not supported.
+#]=======================================================================]
+
+include(CMakePushCheckState)
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(WinSock DEFAULT_MSG WINSOCK_LIBRARY WINSOCK2_LIBRARY WINSOCK_INCLUDE_DIR)
 
-mark_as_advanced(WINSOCK_INCLUDE_DIR)
-mark_as_advanced(WINSOCK_LIBRARY)
-mark_as_advanced(WINSOCK2_LIBRARY)
+cmake_push_check_state(RESET)
 
-if(WINSOCK_FOUND)
-  add_definitions(-DWINSOCK_SUPPORT)
-  set(WINSOCK_LIBRARIES ${WINSOCK_LIBRARY} ${WINSOCK2_LIBRARY})
+set(CMAKE_REQUIRED_LIBRARIES ws2_32)
+set(CMAKE_REQUIRED_QUIET "${WinSock_FIND_QUIETLY}")
+
+if(CMAKE_CXX_COMPILER_LOADED)
+    include(CheckCXXSymbolExists)
+    check_cxx_symbol_exists(WSAStartup "winsock2.h" WinSock_HAVE_WSA_STARTUP)
+elseif(CMAKE_C_COMPILER_LOADED)
+    include(CheckSymbolExists)
+    check_symbol_exists(WSAStartup "winsock2.h" WinSock_HAVE_WSA_STARTUP)
+else()
+    set(WinSock_HAVE_WSA_STARTUP FALSE)
 endif()
 
-if(MINGW)
-  set(CMAKE_C_STANDARD_LIBRARIES "${CMAKE_C_STANDARD_LIBRARIES} -lwsock32 -lws2_32 -lbcrypt")
-  set(CMAKE_CXX_STANDARD_LIBRARIES "${CMAKE_CXX_STANDARD_LIBRARIES} -lwsock32 -lws2_32 -lbcrypt")
+cmake_pop_check_state()
+
+set(WinSock_VERSION "")
+
+find_package_handle_standard_args(WinSock
+    REQUIRED_VARS WinSock_HAVE_WSA_STARTUP
+    VERSION_VAR WinSock_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(WinSock_FOUND AND NOT TARGET WinSock::WinSock)
+    add_library(WinSock::WinSock INTERFACE IMPORTED)
+
+    target_link_libraries(WinSock::WinSock
+        INTERFACE
+            ws2_32
+    )
 endif()
