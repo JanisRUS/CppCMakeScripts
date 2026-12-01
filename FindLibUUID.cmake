@@ -1,21 +1,52 @@
-# Try to find UUID library and include path.
-# Once done this will define
-#
-# LIBUUID_FOUND
-# LIBUUID_INCLUDE_DIR
-# LIBUUID_LIBRARIES
+#[=======================================================================[.rst:
+FindLibUUID
+-----------
 
-find_path(LIBUUID_INCLUDE_DIR uuid/uuid.h)
-find_library(LIBUUID_LIBRARY uuid)
+Find the UUID library using pkg-config.
 
-# Handle the REQUIRED argument and set LIBUUID_FOUND
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``LibUUID::LibUUID``
+  The UUID library, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``LibUUID_FOUND``
+  Whether the UUID library is available.
+
+``LibUUID_VERSION``
+  The version of the UUID library.
+
+Component discovery is not supported.
+#]=======================================================================]
+
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(LibUUID DEFAULT_MSG LIBUUID_LIBRARY LIBUUID_INCLUDE_DIR)
 
-mark_as_advanced(LIBUUID_INCLUDE_DIR)
-mark_as_advanced(LIBUUID_LIBRARY)
+find_package(PkgConfig QUIET)
 
-if(LIBUUID_FOUND)
-  add_definitions(-DLIBUUID_SUPPORT)
-  set(LIBUUID_LIBRARIES ${LIBUUID_LIBRARY})
+set(LibUUID_VERSION "")
+
+if(PkgConfig_FOUND)
+    pkg_check_modules(LibUUID_PC QUIET IMPORTED_TARGET uuid)
+    set(LibUUID_VERSION "${LibUUID_PC_VERSION}")
+endif()
+
+find_package_handle_standard_args(LibUUID
+    REQUIRED_VARS
+        PkgConfig_FOUND
+        LibUUID_PC_FOUND
+    VERSION_VAR LibUUID_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(LibUUID_FOUND AND NOT TARGET LibUUID::LibUUID)
+    add_library(LibUUID::LibUUID INTERFACE IMPORTED)
+
+    target_link_libraries(LibUUID::LibUUID
+        INTERFACE
+            PkgConfig::LibUUID_PC
+    )
 endif()
