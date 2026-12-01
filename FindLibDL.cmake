@@ -1,21 +1,61 @@
-# Try to find DL library and include path.
-# Once done this will define
-#
-# LIBDL_FOUND
-# LIBDL_INCLUDE_DIR
-# LIBDL_LIBRARIES
+#[=======================================================================[.rst:
+FindLibDL
+---------
 
-find_path(LIBDL_INCLUDE_DIR dlfcn.h)
-find_library(LIBDL_LIBRARY dl)
+Find the POSIX dynamic loading API.
 
-# Handle the REQUIRED argument and set LIBDL_FOUND
+Imported Targets
+^^^^^^^^^^^^^^^^
+
+``LibDL::LibDL``
+  The POSIX dynamic loading API, if available.
+
+Result Variables
+^^^^^^^^^^^^^^^^
+
+``LibDL_FOUND``
+  Whether the POSIX dynamic loading API is available.
+
+The module requires an enabled C or C++ language.
+Version and component discovery are not supported.
+#]=======================================================================]
+
+include(CMakePushCheckState)
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(LibDL DEFAULT_MSG LIBDL_LIBRARY LIBDL_INCLUDE_DIR)
 
-mark_as_advanced(LIBDL_INCLUDE_DIR)
-mark_as_advanced(LIBDL_LIBRARY)
+cmake_push_check_state(RESET)
 
-if(LIBDL_FOUND)
-  add_definitions(-DLIBDL_SUPPORT)
-  set(LIBDL_LIBRARIES ${LIBDL_LIBRARY})
+set(CMAKE_REQUIRED_LIBRARIES "${CMAKE_DL_LIBS}")
+set(CMAKE_REQUIRED_QUIET "${LibDL_FIND_QUIETLY}")
+
+if(CMAKE_CXX_COMPILER_LOADED)
+    include(CheckCXXSymbolExists)
+    check_cxx_symbol_exists(dlopen "dlfcn.h" LibDL_HAVE_DLOPEN)
+elseif(CMAKE_C_COMPILER_LOADED)
+    include(CheckSymbolExists)
+    check_symbol_exists(dlopen "dlfcn.h" LibDL_HAVE_DLOPEN)
+else()
+    set(LibDL_HAVE_DLOPEN FALSE)
+endif()
+
+cmake_pop_check_state()
+
+set(LibDL_VERSION "")
+
+find_package_handle_standard_args(LibDL
+    REQUIRED_VARS LibDL_HAVE_DLOPEN
+    VERSION_VAR LibDL_VERSION
+    HANDLE_VERSION_RANGE
+    HANDLE_COMPONENTS
+)
+
+if(LibDL_FOUND AND NOT TARGET LibDL::LibDL)
+    add_library(LibDL::LibDL INTERFACE IMPORTED)
+
+    if(CMAKE_DL_LIBS)
+        target_link_libraries(LibDL::LibDL
+            INTERFACE
+                ${CMAKE_DL_LIBS}
+        )
+    endif()
 endif()
