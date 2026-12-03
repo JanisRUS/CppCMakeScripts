@@ -10,6 +10,8 @@ Imported Targets
 ``DbgHelp::DbgHelp``
   The Windows Debug Help library, if available.
 
+  Provides the ``DBGHELP_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(DbgHelp_HAVE_SYM_CLEANUP)
+    set(DbgHelp_AVAILABLE TRUE)
+else()
+    set(DbgHelp_AVAILABLE FALSE)
+endif()
+
 set(DbgHelp_VERSION "")
 
-find_package_handle_standard_args(DbgHelp
-    REQUIRED_VARS DbgHelp_HAVE_SYM_CLEANUP
-    VERSION_VAR DbgHelp_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(DbgHelp_FIND_VERSION)
+    find_package_handle_standard_args(DbgHelp
+        REQUIRED_VARS DbgHelp_AVAILABLE
+        VERSION_VAR DbgHelp_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(DbgHelp
+        REQUIRED_VARS DbgHelp_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(DbgHelp_FOUND AND NOT TARGET DbgHelp::DbgHelp)
     add_library(DbgHelp::DbgHelp INTERFACE IMPORTED)
+
+    target_compile_definitions(DbgHelp::DbgHelp
+        INTERFACE
+            DBGHELP_SUPPORT
+    )
 
     target_link_libraries(DbgHelp::DbgHelp
         INTERFACE

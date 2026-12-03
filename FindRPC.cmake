@@ -10,6 +10,8 @@ Imported Targets
 ``RPC::RPC``
   The Windows RPC runtime library, if available.
 
+  Provides the ``RPC_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(RPC_HAVE_UUID_CREATE)
+    set(RPC_AVAILABLE TRUE)
+else()
+    set(RPC_AVAILABLE FALSE)
+endif()
+
 set(RPC_VERSION "")
 
-find_package_handle_standard_args(RPC
-    REQUIRED_VARS RPC_HAVE_UUID_CREATE
-    VERSION_VAR RPC_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(RPC_FIND_VERSION)
+    find_package_handle_standard_args(RPC
+        REQUIRED_VARS RPC_AVAILABLE
+        VERSION_VAR RPC_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(RPC
+        REQUIRED_VARS RPC_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(RPC_FOUND AND NOT TARGET RPC::RPC)
     add_library(RPC::RPC INTERFACE IMPORTED)
+
+    target_compile_definitions(RPC::RPC
+        INTERFACE
+            RPC_SUPPORT
+    )
 
     target_link_libraries(RPC::RPC
         INTERFACE

@@ -10,6 +10,8 @@ Imported Targets
 ``WinSock::WinSock``
   The Windows Sockets 2 library, if available.
 
+  Provides the ``WINSOCK_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(WinSock_HAVE_WSA_STARTUP)
+    set(WinSock_AVAILABLE TRUE)
+else()
+    set(WinSock_AVAILABLE FALSE)
+endif()
+
 set(WinSock_VERSION "")
 
-find_package_handle_standard_args(WinSock
-    REQUIRED_VARS WinSock_HAVE_WSA_STARTUP
-    VERSION_VAR WinSock_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(WinSock_FIND_VERSION)
+    find_package_handle_standard_args(WinSock
+        REQUIRED_VARS WinSock_AVAILABLE
+        VERSION_VAR WinSock_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(WinSock
+        REQUIRED_VARS WinSock_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(WinSock_FOUND AND NOT TARGET WinSock::WinSock)
     add_library(WinSock::WinSock INTERFACE IMPORTED)
+
+    target_compile_definitions(WinSock::WinSock
+        INTERFACE
+            WINSOCK_SUPPORT
+    )
 
     target_link_libraries(WinSock::WinSock
         INTERFACE

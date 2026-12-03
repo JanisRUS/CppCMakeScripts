@@ -10,6 +10,8 @@ Imported Targets
 ``Crypt32::Crypt32``
   The Windows Crypt32 library, if available.
 
+  Provides the ``CRYPT32_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(Crypt32_HAVE_CERT_OPEN_STORE)
+    set(Crypt32_AVAILABLE TRUE)
+else()
+    set(Crypt32_AVAILABLE FALSE)
+endif()
+
 set(Crypt32_VERSION "")
 
-find_package_handle_standard_args(Crypt32
-    REQUIRED_VARS Crypt32_HAVE_CERT_OPEN_STORE
-    VERSION_VAR Crypt32_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(Crypt32_FIND_VERSION)
+    find_package_handle_standard_args(Crypt32
+        REQUIRED_VARS Crypt32_AVAILABLE
+        VERSION_VAR Crypt32_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(Crypt32
+        REQUIRED_VARS Crypt32_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(Crypt32_FOUND AND NOT TARGET Crypt32::Crypt32)
     add_library(Crypt32::Crypt32 INTERFACE IMPORTED)
+
+    target_compile_definitions(Crypt32::Crypt32
+        INTERFACE
+            CRYPT32_SUPPORT
+    )
 
     target_link_libraries(Crypt32::Crypt32
         INTERFACE

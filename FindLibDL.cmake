@@ -10,6 +10,8 @@ Imported Targets
 ``LibDL::LibDL``
   The POSIX dynamic loading API, if available.
 
+  Provides the ``LIBDL_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(LibDL_HAVE_DLOPEN)
+    set(LibDL_AVAILABLE TRUE)
+else()
+    set(LibDL_AVAILABLE FALSE)
+endif()
+
 set(LibDL_VERSION "")
 
-find_package_handle_standard_args(LibDL
-    REQUIRED_VARS LibDL_HAVE_DLOPEN
-    VERSION_VAR LibDL_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(LibDL_FIND_VERSION)
+    find_package_handle_standard_args(LibDL
+        REQUIRED_VARS LibDL_AVAILABLE
+        VERSION_VAR LibDL_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(LibDL
+        REQUIRED_VARS LibDL_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(LibDL_FOUND AND NOT TARGET LibDL::LibDL)
     add_library(LibDL::LibDL INTERFACE IMPORTED)
+
+    target_compile_definitions(LibDL::LibDL
+        INTERFACE
+            LIBDL_SUPPORT
+    )
 
     if(CMAKE_DL_LIBS)
         target_link_libraries(LibDL::LibDL

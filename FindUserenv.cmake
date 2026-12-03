@@ -10,6 +10,8 @@ Imported Targets
 ``Userenv::Userenv``
   The Windows user environment library, if available.
 
+  Provides the ``USERENV_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
+    set(Userenv_AVAILABLE TRUE)
+else()
+    set(Userenv_AVAILABLE FALSE)
+endif()
+
 set(Userenv_VERSION "")
 
-find_package_handle_standard_args(Userenv
-    REQUIRED_VARS Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK
-    VERSION_VAR Userenv_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(Userenv_FIND_VERSION)
+    find_package_handle_standard_args(Userenv
+        REQUIRED_VARS Userenv_AVAILABLE
+        VERSION_VAR Userenv_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(Userenv
+        REQUIRED_VARS Userenv_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(Userenv_FOUND AND NOT TARGET Userenv::Userenv)
     add_library(Userenv::Userenv INTERFACE IMPORTED)
+
+    target_compile_definitions(Userenv::Userenv
+        INTERFACE
+            USERENV_SUPPORT
+    )
 
     target_link_libraries(Userenv::Userenv
         INTERFACE

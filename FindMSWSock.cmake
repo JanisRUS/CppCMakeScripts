@@ -10,6 +10,8 @@ Imported Targets
 ``MSWSock::MSWSock``
   The Microsoft Windows Sockets extensions library, if available.
 
+  Provides the ``MSWSOCK_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(MSWSock_HAVE_TRANSMIT_FILE)
+    set(MSWSock_AVAILABLE TRUE)
+else()
+    set(MSWSock_AVAILABLE FALSE)
+endif()
+
 set(MSWSock_VERSION "")
 
-find_package_handle_standard_args(MSWSock
-    REQUIRED_VARS MSWSock_HAVE_TRANSMIT_FILE
-    VERSION_VAR MSWSock_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(MSWSock_FIND_VERSION)
+    find_package_handle_standard_args(MSWSock
+        REQUIRED_VARS MSWSock_AVAILABLE
+        VERSION_VAR MSWSock_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(MSWSock
+        REQUIRED_VARS MSWSock_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(MSWSock_FOUND AND NOT TARGET MSWSock::MSWSock)
     add_library(MSWSock::MSWSock INTERFACE IMPORTED)
+
+    target_compile_definitions(MSWSock::MSWSock
+        INTERFACE
+            MSWSOCK_SUPPORT
+    )
 
     target_link_libraries(MSWSock::MSWSock
         INTERFACE

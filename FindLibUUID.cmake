@@ -10,6 +10,8 @@ Imported Targets
 ``LibUUID::LibUUID``
   The UUID library, if available.
 
+  Provides the ``LIBUUID_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -44,6 +46,11 @@ find_package_handle_standard_args(LibUUID
 
 if(LibUUID_FOUND AND NOT TARGET LibUUID::LibUUID)
     add_library(LibUUID::LibUUID INTERFACE IMPORTED)
+
+    target_compile_definitions(LibUUID::LibUUID
+        INTERFACE
+            LIBUUID_SUPPORT
+    )
 
     target_link_libraries(LibUUID::LibUUID
         INTERFACE

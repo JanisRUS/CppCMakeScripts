@@ -16,6 +16,8 @@ Imported Targets
   No additional link libraries are required if the checked realtime API
   is provided by the system C library.
 
+  Provides the ``LIBRT_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -83,15 +85,27 @@ endif()
 
 set(LibRT_VERSION "")
 
-find_package_handle_standard_args(LibRT
-    REQUIRED_VARS LibRT_AVAILABLE
-    VERSION_VAR LibRT_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(LibRT_FIND_VERSION)
+    find_package_handle_standard_args(LibRT
+        REQUIRED_VARS LibRT_AVAILABLE
+        VERSION_VAR LibRT_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(LibRT
+        REQUIRED_VARS LibRT_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(LibRT_FOUND AND NOT TARGET LibRT::LibRT)
     add_library(LibRT::LibRT INTERFACE IMPORTED)
+
+    target_compile_definitions(LibRT::LibRT
+        INTERFACE
+            LIBRT_SUPPORT
+    )
 
     if(LibRT_LIBRARY)
         target_link_libraries(LibRT::LibRT

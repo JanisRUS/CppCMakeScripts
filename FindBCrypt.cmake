@@ -10,6 +10,8 @@ Imported Targets
 ``BCrypt::BCrypt``
   The Windows Cryptography Next Generation library, if available.
 
+  Provides the ``BCRYPT_SUPPORT`` compile definition to consumers.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -40,17 +42,35 @@ endif()
 
 cmake_pop_check_state()
 
+if(BCrypt_HAVE_BCRYPT_GEN_RANDOM)
+    set(BCrypt_AVAILABLE TRUE)
+else()
+    set(BCrypt_AVAILABLE FALSE)
+endif()
+
 set(BCrypt_VERSION "")
 
-find_package_handle_standard_args(BCrypt
-    REQUIRED_VARS BCrypt_HAVE_BCRYPT_GEN_RANDOM
-    VERSION_VAR BCrypt_VERSION
-    HANDLE_VERSION_RANGE
-    HANDLE_COMPONENTS
-)
+if(BCrypt_FIND_VERSION)
+    find_package_handle_standard_args(BCrypt
+        REQUIRED_VARS BCrypt_AVAILABLE
+        VERSION_VAR BCrypt_VERSION
+        HANDLE_VERSION_RANGE
+        HANDLE_COMPONENTS
+    )
+else()
+    find_package_handle_standard_args(BCrypt
+        REQUIRED_VARS BCrypt_AVAILABLE
+        HANDLE_COMPONENTS
+    )
+endif()
 
 if(BCrypt_FOUND AND NOT TARGET BCrypt::BCrypt)
     add_library(BCrypt::BCrypt INTERFACE IMPORTED)
+
+    target_compile_definitions(BCrypt::BCrypt
+        INTERFACE
+            BCRYPT_SUPPORT
+    )
 
     target_link_libraries(BCrypt::BCrypt
         INTERFACE
