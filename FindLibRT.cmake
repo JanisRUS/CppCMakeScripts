@@ -85,7 +85,7 @@ endif()
 
 set(LibRT_VERSION "")
 
-if(LibRT_FIND_VERSION)
+if(LibRT_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(LibRT
         REQUIRED_VARS LibRT_AVAILABLE
         VERSION_VAR LibRT_VERSION

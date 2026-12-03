@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${WinSock_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(WSAStartup "winsock2.h" WinSock_HAVE_WSA_STARTUP)
+    check_cxx_symbol_exists(WSAStartup "winsock2.h" WinSock_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(WSAStartup "winsock2.h" WinSock_HAVE_WSA_STARTUP)
+    check_symbol_exists(WSAStartup "winsock2.h" WinSock_AVAILABLE)
 else()
-    set(WinSock_HAVE_WSA_STARTUP FALSE)
+    set(WinSock_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(WinSock_HAVE_WSA_STARTUP)
+if(WinSock_AVAILABLE)
     set(WinSock_AVAILABLE TRUE)
 else()
     set(WinSock_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(WinSock_VERSION "")
 
-if(WinSock_FIND_VERSION)
+if(WinSock_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(WinSock
         REQUIRED_VARS WinSock_AVAILABLE
         VERSION_VAR WinSock_VERSION

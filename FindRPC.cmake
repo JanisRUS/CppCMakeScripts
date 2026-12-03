@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${RPC_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_HAVE_UUID_CREATE)
+    check_cxx_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_HAVE_UUID_CREATE)
+    check_symbol_exists(UuidCreate "windows.h;rpc.h" RPC_AVAILABLE)
 else()
-    set(RPC_HAVE_UUID_CREATE FALSE)
+    set(RPC_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(RPC_HAVE_UUID_CREATE)
+if(RPC_AVAILABLE)
     set(RPC_AVAILABLE TRUE)
 else()
     set(RPC_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(RPC_VERSION "")
 
-if(RPC_FIND_VERSION)
+if(RPC_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(RPC
         REQUIRED_VARS RPC_AVAILABLE
         VERSION_VAR RPC_VERSION

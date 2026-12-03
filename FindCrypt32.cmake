@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${Crypt32_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(CertOpenStore "windows.h;wincrypt.h" Crypt32_HAVE_CERT_OPEN_STORE)
+    check_cxx_symbol_exists(CertOpenStore "windows.h;wincrypt.h" Crypt32_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(CertOpenStore "windows.h;wincrypt.h" Crypt32_HAVE_CERT_OPEN_STORE)
+    check_symbol_exists(CertOpenStore "windows.h;wincrypt.h" Crypt32_AVAILABLE)
 else()
-    set(Crypt32_HAVE_CERT_OPEN_STORE FALSE)
+    set(Crypt32_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(Crypt32_HAVE_CERT_OPEN_STORE)
+if(Crypt32_AVAILABLE)
     set(Crypt32_AVAILABLE TRUE)
 else()
     set(Crypt32_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(Crypt32_VERSION "")
 
-if(Crypt32_FIND_VERSION)
+if(Crypt32_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(Crypt32
         REQUIRED_VARS Crypt32_AVAILABLE
         VERSION_VAR Crypt32_VERSION

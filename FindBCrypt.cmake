@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${BCrypt_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(BCryptGenRandom "windows.h;bcrypt.h" BCrypt_HAVE_BCRYPT_GEN_RANDOM)
+    check_cxx_symbol_exists(BCryptGenRandom "windows.h;bcrypt.h" BCrypt_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(BCryptGenRandom "windows.h;bcrypt.h" BCrypt_HAVE_BCRYPT_GEN_RANDOM)
+    check_symbol_exists(BCryptGenRandom "windows.h;bcrypt.h" BCrypt_AVAILABLE)
 else()
-    set(BCrypt_HAVE_BCRYPT_GEN_RANDOM FALSE)
+    set(BCrypt_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(BCrypt_HAVE_BCRYPT_GEN_RANDOM)
+if(BCrypt_AVAILABLE)
     set(BCrypt_AVAILABLE TRUE)
 else()
     set(BCrypt_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(BCrypt_VERSION "")
 
-if(BCrypt_FIND_VERSION)
+if(BCrypt_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(BCrypt
         REQUIRED_VARS BCrypt_AVAILABLE
         VERSION_VAR BCrypt_VERSION

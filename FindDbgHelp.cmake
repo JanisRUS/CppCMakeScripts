@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${DbgHelp_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_HAVE_SYM_CLEANUP)
+    check_cxx_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_HAVE_SYM_CLEANUP)
+    check_symbol_exists(SymCleanup "windows.h;dbghelp.h" DbgHelp_AVAILABLE)
 else()
-    set(DbgHelp_HAVE_SYM_CLEANUP FALSE)
+    set(DbgHelp_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(DbgHelp_HAVE_SYM_CLEANUP)
+if(DbgHelp_AVAILABLE)
     set(DbgHelp_AVAILABLE TRUE)
 else()
     set(DbgHelp_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(DbgHelp_VERSION "")
 
-if(DbgHelp_FIND_VERSION)
+if(DbgHelp_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(DbgHelp
         REQUIRED_VARS DbgHelp_AVAILABLE
         VERSION_VAR DbgHelp_VERSION

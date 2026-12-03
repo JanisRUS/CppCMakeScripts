@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${Userenv_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
+    check_cxx_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
+    check_symbol_exists(CreateEnvironmentBlock "windows.h;userenv.h" Userenv_AVAILABLE)
 else()
-    set(Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK FALSE)
+    set(Userenv_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(Userenv_HAVE_CREATE_ENVIRONMENT_BLOCK)
+if(Userenv_AVAILABLE)
     set(Userenv_AVAILABLE TRUE)
 else()
     set(Userenv_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(Userenv_VERSION "")
 
-if(Userenv_FIND_VERSION)
+if(Userenv_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(Userenv
         REQUIRED_VARS Userenv_AVAILABLE
         VERSION_VAR Userenv_VERSION

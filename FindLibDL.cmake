@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${LibDL_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(dlopen "dlfcn.h" LibDL_HAVE_DLOPEN)
+    check_cxx_symbol_exists(dlopen "dlfcn.h" LibDL_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(dlopen "dlfcn.h" LibDL_HAVE_DLOPEN)
+    check_symbol_exists(dlopen "dlfcn.h" LibDL_AVAILABLE)
 else()
-    set(LibDL_HAVE_DLOPEN FALSE)
+    set(LibDL_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(LibDL_HAVE_DLOPEN)
+if(LibDL_AVAILABLE)
     set(LibDL_AVAILABLE TRUE)
 else()
     set(LibDL_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(LibDL_VERSION "")
 
-if(LibDL_FIND_VERSION)
+if(LibDL_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(LibDL
         REQUIRED_VARS LibDL_AVAILABLE
         VERSION_VAR LibDL_VERSION

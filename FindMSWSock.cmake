@@ -32,17 +32,17 @@ set(CMAKE_REQUIRED_QUIET "${MSWSock_FIND_QUIETLY}")
 
 if(CMAKE_CXX_COMPILER_LOADED)
     include(CheckCXXSymbolExists)
-    check_cxx_symbol_exists(TransmitFile "winsock2.h;mswsock.h" MSWSock_HAVE_TRANSMIT_FILE)
+    check_cxx_symbol_exists(TransmitFile "winsock2.h;mswsock.h" MSWSock_AVAILABLE)
 elseif(CMAKE_C_COMPILER_LOADED)
     include(CheckSymbolExists)
-    check_symbol_exists(TransmitFile "winsock2.h;mswsock.h" MSWSock_HAVE_TRANSMIT_FILE)
+    check_symbol_exists(TransmitFile "winsock2.h;mswsock.h" MSWSock_AVAILABLE)
 else()
-    set(MSWSock_HAVE_TRANSMIT_FILE FALSE)
+    set(MSWSock_AVAILABLE FALSE)
 endif()
 
 cmake_pop_check_state()
 
-if(MSWSock_HAVE_TRANSMIT_FILE)
+if(MSWSock_AVAILABLE)
     set(MSWSock_AVAILABLE TRUE)
 else()
     set(MSWSock_AVAILABLE FALSE)
@@ -50,7 +50,7 @@ endif()
 
 set(MSWSock_VERSION "")
 
-if(MSWSock_FIND_VERSION)
+if(MSWSock_FIND_VERSION_COUNT GREATER 0)
     find_package_handle_standard_args(MSWSock
         REQUIRED_VARS MSWSock_AVAILABLE
         VERSION_VAR MSWSock_VERSION
